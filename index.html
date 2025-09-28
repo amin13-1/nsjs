@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+  <meta charset="UTF-8">
+  <title>لوحة تحكم البوت</title>
+  <style>
+    body { font-family: Arial; background: #f4f6f9; text-align: center; }
+    h1 { color: #333; }
+    .card {
+      background: white; padding: 20px; margin: 20px auto;
+      width: 300px; border-radius: 12px; box-shadow: 0 2px 6px rgba(0,0,0,0.1);
+    }
+    input, button {
+      padding: 10px; margin: 8px; width: 90%; border: 1px solid #ccc; border-radius: 6px;
+    }
+    button {
+      background: #4CAF50; color: white; border: none; cursor: pointer;
+    }
+    button:hover { background: #45a049; }
+  </style>
+  <!-- Firebase -->
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-app.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/9.6.1/firebase-firestore.js"></script>
+</head>
+<body>
+  <h1>📊 لوحة تحكم البوت</h1>
+
+  <div class="card">
+    <h3>إضافة نقاط لمستخدم</h3>
+    <input type="text" id="userId" placeholder="أدخل ID المستخدم">
+    <input type="number" id="points" placeholder="عدد النقاط">
+    <button onclick="addPoints()">➕ إضافة النقاط</button>
+    <p id="result"></p>
+  </div>
+
+  <script>
+    // إعداد Firebase
+    const firebaseConfig = {
+      apiKey: "AIzaSyCSTsbtNBN1HNwCHzxRY6a7_LVaKb7Gie0",
+      authDomain: "bottele-5cd59.firebaseapp.com",
+      projectId: "bottele-5cd59",
+      storageBucket: "bottele-5cd59.firebasestorage.app",
+      messagingSenderId: "282263334629",
+      appId: "1:282263334629:web:62a524a6873de0d8952e0c",
+      measurementId: "G-QX0Y63DZJC"
+    };
+
+    const app = firebase.initializeApp(firebaseConfig);
+    const db = firebase.firestore();
+
+    async function addPoints() {
+      const userId = document.getElementById("userId").value;
+      const points = parseInt(document.getElementById("points").value);
+
+      if (!userId || isNaN(points)) {
+        document.getElementById("result").innerText = "❌ أدخل بيانات صحيحة";
+        return;
+      }
+
+      const ref = db.collection("users").doc(userId);
+      const doc = await ref.get();
+
+      if (doc.exists) {
+        let data = doc.data();
+        data.points += points;
+        await ref.set(data);
+        document.getElementById("result").innerText =
+          `✅ تمت إضافة ${points} نقطة.\nالرصيد الجديد: ${data.points}`;
+      } else {
+        document.getElementById("result").innerText = "❌ المستخدم غير موجود";
+      }
+    }
+  </script>
+</body>
+</html>
